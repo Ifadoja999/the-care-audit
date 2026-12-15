@@ -1,9 +1,12 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
+import Link from 'next/link';
+import { BadgeCheck, Check } from 'lucide-react';
 import { getAllStates } from '@/lib/queries';
-import { ALL_STATE_CODES } from '@/lib/states';
+import { ALL_STATE_CODES, STATE_INFO } from '@/lib/states';
 import { websiteSearchJsonLd, breadcrumbJsonLd } from '@/lib/seo';
 import SearchBar from '@/components/SearchBar';
+import HomeNav from '@/components/HomeNav';
 import StateCard from '@/components/StateCard';
 import Footer from '@/components/Footer';
 
@@ -42,6 +45,19 @@ export default async function HomePage() {
     countByCode[s.state] = s.facility_count;
   }
 
+  // Live figures for the hero, so every claim matches the database
+  const statesWithData = dbStates.filter(s => s.facility_count > 0 && STATE_INFO[s.state]).length;
+  const totalFacilities = dbStates.reduce((sum, s) => sum + s.facility_count, 0);
+  const facilityLabel =
+    totalFacilities >= 1000
+      ? `${(Math.floor(totalFacilities / 1000) * 1000).toLocaleString('en-US')}+ Facilities`
+      : null;
+  const popularStates = [...dbStates]
+    .filter(s => s.facility_count > 0 && STATE_INFO[s.state])
+    .sort((a, b) => b.facility_count - a.facility_count)
+    .slice(0, 4)
+    .map(s => ({ code: s.state, name: STATE_INFO[s.state].name, slug: STATE_INFO[s.state].slug }));
+
   return (
     <div className="flex min-h-screen flex-col bg-warm-50">
 
@@ -59,27 +75,30 @@ export default async function HomePage() {
 
       {/* Hero */}
       <section
-        className="relative z-10 overflow-hidden px-6 py-24 md:py-32"
+        className="relative z-10 overflow-hidden"
         style={{
           backgroundColor: '#0b1326',
           backgroundImage: 'radial-gradient(circle at 50% -20%, #131b2e 0%, #0b1326 70%)',
         }}
       >
-        <div className="mx-auto max-w-7xl">
-          <div className="grid grid-cols-1 items-center gap-16 lg:grid-cols-12">
+        <HomeNav />
+
+        <div className="mx-auto max-w-7xl px-6 pb-24 pt-14 md:pb-28 md:pt-20">
+          <div className="grid grid-cols-1 items-center gap-14 lg:grid-cols-12">
             {/* Content Column (Left) */}
-            <div className="space-y-10 lg:col-span-6">
-              {/* Branding Anchor */}
-              <div className="relative inline-block">
-                <p className="mb-4 text-2xl font-bold tracking-tighter text-slate-50" style={{ fontFamily: 'var(--font-heading)' }}>The Care Audit</p>
-                <Image
-                  src="/images/logo-transparent.png"
-                  alt="The Care Audit Logo"
-                  width={160}
-                  height={160}
-                  className="h-36 w-36"
-                  priority
-                />
+            <div className="space-y-9 lg:col-span-6">
+              {/* Eyebrow */}
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+                <span
+                  className="inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.05em]"
+                  style={{ borderColor: 'rgba(255, 185, 95, 0.35)', backgroundColor: 'rgba(255, 185, 95, 0.08)', color: '#ffb95f' }}
+                >
+                  <Check className="h-3.5 w-3.5" strokeWidth={2.5} aria-hidden="true" />
+                  Official State Inspection Reports
+                </span>
+                <span className="text-xs font-semibold uppercase tracking-[0.05em]" style={{ color: '#adc6ff' }}>
+                  Facilities Across the U.S.
+                </span>
               </div>
 
               <div className="space-y-6">
@@ -92,22 +111,46 @@ export default async function HomePage() {
                   <span style={{ color: '#ffb95f' }}>In Plain English</span>
                 </h1>
                 <p className="max-w-xl text-xl leading-relaxed" style={{ color: '#c6c6cd' }}>
-                  Inspection data for all 50 states. Instantly searchable. Always free.
+                  Simplified inspection data from official state reports. Instantly searchable. Always free for families.
                 </p>
               </div>
 
               {/* Search Bar */}
-              <div className="max-w-2xl">
-                <SearchBar placeholder="Search by facility name or city..." />
+              <div className="max-w-2xl space-y-4">
+                <SearchBar variant="hero" placeholder="Search by facility name or city..." />
+
+                {popularStates.length > 0 && (
+                  <p className="flex flex-wrap items-center gap-x-2 gap-y-1 pl-1 text-sm" style={{ color: '#94a3b8' }}>
+                    <span>Popular searches:</span>
+                    {popularStates.map(st => (
+                      <span key={st.code} className="flex items-center gap-2">
+                        <Link href={`/${st.slug}`} className="font-medium transition-colors hover:text-white" style={{ color: '#adc6ff' }}>
+                          {st.name}
+                        </Link>
+                        <span aria-hidden="true">&middot;</span>
+                      </span>
+                    ))}
+                    <Link href="/#browse-by-state" className="font-medium transition-colors hover:text-white" style={{ color: '#ffb95f' }}>
+                      Search by State &rarr;
+                    </Link>
+                  </p>
+                )}
               </div>
 
-              {/* Trust Badge */}
-              <div className="flex items-center gap-4 pt-4">
-                <div className="flex h-8 w-8 items-center justify-center rounded-full border-2" style={{ borderColor: '#0b1326', backgroundColor: '#222a3d' }}>
-                  <span className="text-[10px] font-bold uppercase tracking-tighter" style={{ color: '#ffb95f' }}>50</span>
-                </div>
+              {/* Trust Line */}
+              <div className="flex items-center gap-4 pt-2">
+                {statesWithData > 0 && (
+                  <div
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border"
+                    style={{ borderColor: 'rgba(255, 185, 95, 0.4)', backgroundColor: '#222a3d' }}
+                  >
+                    <span className="text-xs font-bold" style={{ color: '#ffb95f' }}>{statesWithData}</span>
+                  </div>
+                )}
                 <p className="text-xs font-medium uppercase tracking-[0.05em]" style={{ color: '#c6c6cd' }}>
-                  Comprehensive Data from All 50 U.S. States
+                  {statesWithData > 0 ? 'States in our directory' : 'Inspection data across the U.S.'}
+                  <span className="mx-2" aria-hidden="true">&bull;</span>
+                  Free for families
                 </p>
               </div>
             </div>
@@ -115,19 +158,37 @@ export default async function HomePage() {
             {/* Imagery Column (Right) */}
             <div className="relative lg:col-span-6">
               <div
-                className="group relative z-10 overflow-hidden rounded-lg"
-                style={{ boxShadow: '0px 24px 48px rgba(0, 0, 0, 0.4)' }}
+                className="group relative z-10 overflow-hidden rounded-2xl"
+                style={{ boxShadow: '0px 24px 48px rgba(0, 0, 0, 0.4)', border: '1px solid rgba(173, 198, 255, 0.15)' }}
               >
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0b1326]/40 to-transparent opacity-60" />
                 <Image
                   src="/images/hero-facility.png"
                   alt="Modern assisted living facility at dusk with warm interior lights"
                   width={1408}
                   height={768}
-                  className="h-[600px] w-full rounded-lg object-cover transition-transform duration-700 group-hover:scale-105"
-                  style={{ border: '1px solid rgba(144, 144, 151, 0.15)' }}
+                  className="h-[420px] w-full object-cover transition-transform duration-700 group-hover:scale-105 md:h-[560px] lg:h-[640px]"
                   priority
                 />
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0b1326]/70 via-transparent to-transparent" />
+
+                {/* Image overlay chips */}
+                <div className="absolute inset-x-4 bottom-4 flex flex-wrap items-end justify-between gap-3">
+                  <span
+                    className="inline-flex items-center gap-2 rounded-lg border px-3.5 py-2 text-sm font-medium text-slate-100 backdrop-blur-md"
+                    style={{ borderColor: 'rgba(173, 198, 255, 0.2)', backgroundColor: 'rgba(11, 19, 38, 0.75)' }}
+                  >
+                    <BadgeCheck className="h-4 w-4" style={{ color: '#adc6ff' }} aria-hidden="true" />
+                    Updated Monthly &middot; Official State Reports
+                  </span>
+                  {facilityLabel && (
+                    <span
+                      className="inline-flex items-center rounded-lg border px-3.5 py-2 text-sm font-medium text-slate-100 backdrop-blur-md"
+                      style={{ borderColor: 'rgba(173, 198, 255, 0.2)', backgroundColor: 'rgba(11, 19, 38, 0.75)' }}
+                    >
+                      {facilityLabel}
+                    </span>
+                  )}
+                </div>
               </div>
               {/* Background Accent (Asymmetry) */}
               <div className="pointer-events-none absolute -right-12 -top-12 -z-10 h-64 w-64 rounded-full bg-[#adc6ff]/5 blur-3xl" />
@@ -138,7 +199,7 @@ export default async function HomePage() {
       </section>
 
       {/* Browse by State */}
-      <section className="mx-auto w-full max-w-6xl px-4 py-16 animate-fade-in-delay">
+      <section id="browse-by-state" className="mx-auto w-full max-w-6xl scroll-mt-6 px-4 py-16 animate-fade-in-delay">
         <h2 className="mb-8 text-2xl font-bold text-gray-900">Browse by State</h2>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
           {ALL_STATE_CODES.map(code => (
@@ -152,7 +213,7 @@ export default async function HomePage() {
       </section>
 
       {/* How It Works */}
-      <section className="border-y border-warm-200 bg-white px-4 py-16 animate-fade-in-delay-2">
+      <section id="how-it-works" className="scroll-mt-6 border-y border-warm-200 bg-white px-4 py-16 animate-fade-in-delay-2">
         <div className="mx-auto max-w-4xl">
           <h2 className="mb-12 text-center text-2xl font-bold text-gray-900">How It Works</h2>
           <div className="grid gap-10 sm:grid-cols-3">

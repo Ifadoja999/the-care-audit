@@ -27,12 +27,15 @@ type SearchResult = FacilityResult | StateResult;
 interface Props {
   placeholder?: string;
   initialValue?: string;
+  variant?: 'default' | 'hero';
 }
 
 export default function SearchBar({
   placeholder = 'Search by facility name or city...',
   initialValue = '',
+  variant = 'default',
 }: Props) {
+  const isHero = variant === 'hero';
   const [query, setQuery] = useState(initialValue);
   const [results, setResults] = useState<SearchResult[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -133,9 +136,9 @@ export default function SearchBar({
       <form onSubmit={handleSubmit}>
         <div className="relative flex items-center">
           {isLoading ? (
-            <Loader2 className="pointer-events-none absolute left-4 h-5 w-5 animate-spin text-gray-400" />
+            <Loader2 className={`pointer-events-none absolute h-5 w-5 animate-spin ${isHero ? 'z-10 left-5 text-slate-400' : 'left-4 text-gray-400'}`} />
           ) : (
-            <Search className="pointer-events-none absolute left-4 h-5 w-5 text-gray-400" />
+            <Search className={`pointer-events-none absolute h-5 w-5 ${isHero ? 'z-10 left-5 text-slate-400' : 'left-4 text-gray-400'}`} />
           )}
           <input
             type="text"
@@ -148,14 +151,22 @@ export default function SearchBar({
             aria-expanded={isOpen}
             aria-autocomplete="list"
             role="combobox"
-            className="w-full rounded-full border border-gray-200 bg-white py-3 pl-12 pr-28 text-base shadow-sm focus:border-navy focus:outline-none focus:ring-2 focus:ring-navy/20"
+            className={
+              isHero
+                ? 'w-full rounded-full border border-[#adc6ff]/20 bg-[#131b2e]/80 py-4 pl-14 pr-28 text-base text-slate-100 shadow-[0_24px_48px_rgba(0,0,0,0.35)] backdrop-blur placeholder:text-slate-400 focus:border-[#ffb95f]/60 focus:outline-none focus:ring-2 focus:ring-[#ffb95f]/20 sm:pr-44'
+                : 'w-full rounded-full border border-gray-200 bg-white py-3 pl-12 pr-28 text-base shadow-sm focus:border-navy focus:outline-none focus:ring-2 focus:ring-navy/20'
+            }
           />
           <button
             type="submit"
-            className="absolute right-1.5 rounded-full bg-navy px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-navy-light disabled:opacity-50"
+            className={
+              isHero
+                ? 'absolute right-2 rounded-full bg-[#ffb95f] px-5 py-2.5 text-sm font-semibold text-[#0b1326] transition-colors hover:bg-[#ffc97f] disabled:cursor-default disabled:hover:bg-[#ffb95f] sm:px-7 sm:text-base'
+                : 'absolute right-1.5 rounded-full bg-navy px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-navy-light disabled:opacity-50'
+            }
             disabled={query.trim().length < 2}
           >
-            Search
+            {isHero ? (<><span className="sm:hidden">Search</span><span className="hidden sm:inline">Search Reports</span></>) : 'Search'}
           </button>
         </div>
       </form>
