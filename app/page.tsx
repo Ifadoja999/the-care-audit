@@ -46,14 +46,14 @@ export default async function HomePage() {
   }
 
   // Live figures for the hero, so every claim matches the database
-  const statesWithData = dbStates.filter(s => s.facility_count > 0 && STATE_INFO[s.state]).length;
-  const totalFacilities = dbStates.reduce((sum, s) => sum + s.facility_count, 0);
+  const knownStates = dbStates.filter(s => s.facility_count > 0 && STATE_INFO[s.state]);
+  const statesWithData = knownStates.length;
+  const totalFacilities = knownStates.reduce((sum, s) => sum + s.facility_count, 0);
   const facilityLabel =
     totalFacilities >= 1000
       ? `${(Math.floor(totalFacilities / 1000) * 1000).toLocaleString('en-US')}+ Facilities`
       : null;
-  const popularStates = [...dbStates]
-    .filter(s => s.facility_count > 0 && STATE_INFO[s.state])
+  const popularStates = [...knownStates]
     .sort((a, b) => b.facility_count - a.facility_count)
     .slice(0, 4)
     .map(s => ({ code: s.state, name: STATE_INFO[s.state].name, slug: STATE_INFO[s.state].slug }));

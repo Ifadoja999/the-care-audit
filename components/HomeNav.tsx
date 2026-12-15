@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Menu, X } from 'lucide-react';
@@ -15,6 +15,14 @@ const NAV_LINKS = [
 
 export default function HomeNav() {
   const [open, setOpen] = useState(false);
+
+  // Close the mobile menu with Escape
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [open]);
 
   return (
     <nav
@@ -49,7 +57,7 @@ export default function HomeNav() {
             <li key={link.href}>
               <Link
                 href={link.href}
-                className="text-[15px] font-medium transition-colors duration-200 hover:text-white"
+                className="rounded text-[15px] font-medium transition-colors duration-200 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffb95f]/60"
                 style={{ color: '#c6c6cd' }}
               >
                 {link.label}
@@ -67,7 +75,7 @@ export default function HomeNav() {
           aria-label={open ? 'Close menu' : 'Open menu'}
           className="rounded-md p-2 text-slate-100 transition-colors hover:bg-white/10 lg:hidden"
         >
-          {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+          {open ? <X className="h-6 w-6" aria-hidden="true" /> : <Menu className="h-6 w-6" aria-hidden="true" />}
         </button>
       </div>
 

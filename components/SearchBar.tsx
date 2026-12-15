@@ -161,7 +161,7 @@ export default function SearchBar({
             type="submit"
             className={
               isHero
-                ? 'absolute right-2 rounded-full bg-[#ffb95f] px-5 py-2.5 text-sm font-semibold text-[#0b1326] transition-colors hover:bg-[#ffc97f] disabled:cursor-default disabled:hover:bg-[#ffb95f] sm:px-7 sm:text-base'
+                ? 'absolute right-2 rounded-full bg-[#ffb95f] px-5 py-2.5 text-sm font-semibold text-[#0b1326] transition-colors hover:bg-[#ffc97f] disabled:cursor-default disabled:opacity-80 disabled:hover:bg-[#ffb95f] sm:px-7 sm:text-base'
                 : 'absolute right-1.5 rounded-full bg-navy px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-navy-light disabled:opacity-50'
             }
             disabled={query.trim().length < 2}
