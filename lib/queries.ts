@@ -8,6 +8,19 @@ import type { Facility, StateStats, CityStats } from './types';
 // Supabase PostgREST default limit is 1,000. Paginate for larger result sets.
 const PAGE_SIZE = 1000;
 
+/**
+ * Outage protection. Queries that decide whether a page exists (or what a
+ * cached page lists) must THROW on a database error instead of returning
+ * empty data. With ISR, a thrown error keeps serving the last good cached
+ * page, while an empty result would be cached as "0 facilities" or a 404
+ * for hours or days (this happened when the Supabase project was paused in
+ * December 2026).
+ */
+function dbError(fn: string, error: { message: string }): Error {
+  console.error(`${fn} error:`, error.message);
+  return new Error(`${fn} failed: ${error.message}`);
+}
+
 export async function getFacilitiesByState(stateCode: string): Promise<Facility[]> {
   const supabase = createServerClient();
   const allData: Facility[] = [];
@@ -23,10 +36,7 @@ export async function getFacilitiesByState(stateCode: string): Promise<Facility[
       .order('facility_name', { ascending: true })
       .range(from, from + PAGE_SIZE - 1);
 
-    if (error) {
-      console.error('getFacilitiesByState error:', error.message);
-      break;
-    }
+    if (error) throw dbError('getFacilitiesByState', error);
     if (!data || data.length === 0) break;
     allData.push(...(data as Facility[]));
     if (data.length < PAGE_SIZE) break;
@@ -52,10 +62,7 @@ export async function getFacilitiesByCity(
     .order('facility_name', { ascending: true })
     .range(0, PAGE_SIZE - 1);
 
-  if (error) {
-    console.error('getFacilitiesByCity error:', error.message);
-    return [];
-  }
+  if (error) throw dbError('getFacilitiesByCity', error);
 
   return (data as Facility[]) ?? [];
 }
@@ -69,10 +76,8 @@ export async function getFacilityBySlug(slug: string): Promise<Facility | null> 
     .eq('slug', slug)
     .maybeSingle();
 
-  if (facilityError || !facility) {
-    console.error('getFacilityBySlug error:', facilityError?.message ?? 'Not found');
-    return null;
-  }
+  if (facilityError) throw dbError('getFacilityBySlug', facilityError);
+  if (!facility) return null;
 
   return facility as Facility;
 }
@@ -112,10 +117,7 @@ export async function getAllStates(): Promise<StateStats[]> {
       .order('state', { ascending: true })
       .range(from, from + PAGE_SIZE - 1);
 
-    if (error) {
-      console.error('getAllStates error:', error.message);
-      break;
-    }
+    if (error) throw dbError('getAllStates', error);
     if (!data || data.length === 0) break;
     allData.push(...data);
     if (data.length < PAGE_SIZE) break;
@@ -145,10 +147,7 @@ export async function getAllFacilitySlugs(): Promise<string[]> {
       .order('slug', { ascending: true })
       .range(from, from + PAGE_SIZE - 1);
 
-    if (error) {
-      console.error('getAllFacilitySlugs error:', error.message);
-      break;
-    }
+    if (error) throw dbError('getAllFacilitySlugs', error);
     if (!data || data.length === 0) break;
     allSlugs.push(...data.map((r: { slug: string }) => r.slug));
     if (data.length < PAGE_SIZE) break;
@@ -213,7 +212,8 @@ export async function resolveCity(
       .eq('facility_status', 'active')
       .range(from, from + PAGE_SIZE - 1);
 
-    if (error || !data || data.length === 0) break;
+    if (error) throw dbError('resolveCity', error);
+    if (!data || data.length === 0) break;
     allData.push(...data);
     if (data.length < PAGE_SIZE) break;
     from += PAGE_SIZE;
@@ -245,10 +245,7 @@ export async function getAllCitiesByState(stateCode: string): Promise<CityStats[
       .order('city', { ascending: true })
       .range(from, from + PAGE_SIZE - 1);
 
-    if (error) {
-      console.error('getAllCitiesByState error:', error.message);
-      break;
-    }
+    if (error) throw dbError('getAllCitiesByState', error);
     if (!data || data.length === 0) break;
     allData.push(...data);
     if (data.length < PAGE_SIZE) break;
