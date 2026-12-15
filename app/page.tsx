@@ -83,12 +83,12 @@ export default async function HomePage() {
       >
         <HomeNav />
 
-        <div className="mx-auto max-w-7xl px-6 pb-24 pt-14 md:pb-28 md:pt-20">
-          <div className="grid grid-cols-1 items-center gap-14 lg:grid-cols-12">
+        <div className="mx-auto max-w-7xl px-6 pb-20 pt-8 md:pb-28 md:pt-20">
+          <div className="grid grid-cols-1 items-center gap-10 lg:gap-14 lg:grid-cols-12">
             {/* Content Column (Left) */}
             <div className="space-y-9 lg:col-span-6">
               {/* Eyebrow */}
-              <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+              <div className="hidden flex-wrap items-center gap-x-5 gap-y-3 sm:flex">
                 <span
                   className="inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.05em]"
                   style={{ borderColor: 'rgba(255, 185, 95, 0.35)', backgroundColor: 'rgba(255, 185, 95, 0.08)', color: '#ffb95f' }}
@@ -156,7 +156,7 @@ export default async function HomePage() {
             </div>
 
             {/* Imagery Column (Right) */}
-            <div className="relative lg:col-span-6">
+            <div className="relative order-first lg:order-none lg:col-span-6">
               <div
                 className="group relative z-10 overflow-hidden rounded-2xl"
                 style={{ boxShadow: '0px 24px 48px rgba(0, 0, 0, 0.4)', border: '1px solid rgba(173, 198, 255, 0.15)' }}
@@ -166,23 +166,23 @@ export default async function HomePage() {
                   alt="Modern assisted living facility at dusk with warm interior lights"
                   width={1408}
                   height={768}
-                  className="h-[420px] w-full object-cover transition-transform duration-700 group-hover:scale-105 md:h-[560px] lg:h-[640px]"
+                  className="h-64 w-full object-cover sm:h-[420px] transition-transform duration-700 group-hover:scale-105 md:h-[560px] lg:h-[640px]"
                   priority
                 />
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0b1326]/70 via-transparent to-transparent" />
 
                 {/* Image overlay chips */}
-                <div className="absolute inset-x-4 bottom-4 flex flex-wrap items-end justify-between gap-3">
+                <div className="absolute inset-x-3 bottom-3 flex flex-wrap items-end justify-between gap-2 sm:inset-x-4 sm:bottom-4 sm:gap-3">
                   <span
-                    className="inline-flex items-center gap-2 rounded-lg border px-3.5 py-2 text-sm font-medium text-slate-100 backdrop-blur-md"
+                    className="inline-flex items-center gap-2 rounded-lg border px-2.5 py-1.5 text-xs font-medium sm:px-3.5 sm:py-2 sm:text-sm text-slate-100 backdrop-blur-md"
                     style={{ borderColor: 'rgba(173, 198, 255, 0.2)', backgroundColor: 'rgba(11, 19, 38, 0.75)' }}
                   >
                     <BadgeCheck className="h-4 w-4" style={{ color: '#adc6ff' }} aria-hidden="true" />
-                    Updated Monthly &middot; Official State Reports
+                    Updated Monthly<span className="-ml-1 hidden sm:inline">&middot; Official State Reports</span>
                   </span>
                   {facilityLabel && (
                     <span
-                      className="inline-flex items-center rounded-lg border px-3.5 py-2 text-sm font-medium text-slate-100 backdrop-blur-md"
+                      className="inline-flex items-center rounded-lg border px-2.5 py-1.5 text-xs font-medium sm:px-3.5 sm:py-2 sm:text-sm text-slate-100 backdrop-blur-md"
                       style={{ borderColor: 'rgba(173, 198, 255, 0.2)', backgroundColor: 'rgba(11, 19, 38, 0.75)' }}
                     >
                       {facilityLabel}
