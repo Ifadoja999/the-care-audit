@@ -1,10 +1,14 @@
 'use client';
 
 import Link from 'next/link';
+import Header from '@/components/Header';
+import Footer from '@/components/Footer';
 
 export default function Error({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
   return (
-    <main className="flex min-h-[70vh] flex-col items-center justify-center bg-warm-50 px-6 text-center">
+    <div className="flex min-h-screen flex-col">
+      <Header />
+    <main className="flex flex-1 flex-col items-center justify-center bg-warm-50 px-6 py-20 text-center">
       <h1 className="text-3xl font-bold text-navy" style={{ fontFamily: 'var(--font-heading)' }}>
         We&apos;re having trouble loading this page
       </h1>
@@ -24,5 +28,7 @@ export default function Error({ reset }: { error: Error & { digest?: string }; r
         </Link>
       </div>
     </main>
+      <Footer />
+    </div>
   );
 }

@@ -350,10 +350,7 @@ export async function getRelatedFacilities(
     .order('total_violations', { ascending: false, nullsFirst: false })
     .limit(5);
 
-  if (error) {
-    console.error('getRelatedFacilities error:', error.message);
-    return [];
-  }
+  if (error) throw dbError('getRelatedFacilities', error);
 
   return (data as RelatedFacility[]) ?? [];
 }

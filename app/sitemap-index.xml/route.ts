@@ -11,9 +11,14 @@ const FACILITIES_PER_SITEMAP = 5000;
 export async function GET() {
   const supabase = createServerClient();
 
-  const { count } = await supabase
+  const { count, error } = await supabase
     .from('facilities')
     .select('*', { count: 'exact', head: true });
+  // Outage protection: a 500 is not cached; a sitemap index with 0 facilities would be
+  if (error) {
+    console.error('sitemap-index count failed:', error.message);
+    return new Response('Sitemap temporarily unavailable', { status: 503, headers: { 'Retry-After': '600' } });
+  }
 
   const totalFacilities = count ?? 0;
   const facilitySitemapCount = Math.max(1, Math.ceil(totalFacilities / FACILITIES_PER_SITEMAP));

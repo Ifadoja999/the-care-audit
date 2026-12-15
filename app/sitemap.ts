@@ -40,9 +40,11 @@ function hasThinContent(facility: { total_violations: number | null; ai_summary:
 export async function generateSitemaps() {
   const supabase = createServerClient();
 
-  const { count } = await supabase
+  const { count, error } = await supabase
     .from('facilities')
     .select('*', { count: 'exact', head: true });
+  // Outage protection: never publish a sitemap built from a failed query
+  if (error) throw new Error(`generateSitemaps count failed: ${error.message}`);
 
   const totalFacilities = count ?? 0;
   const facilitySitemapCount = Math.max(1, Math.ceil(totalFacilities / FACILITIES_PER_SITEMAP));
@@ -100,7 +102,8 @@ async function buildStaticSitemap(supabase: ReturnType<typeof createServerClient
       .eq('facility_status', 'active')
       .order('state')
       .range(from, from + PAGE_SIZE - 1);
-    if (error || !data || data.length === 0) break;
+    if (error) throw new Error(`sitemap query failed: ${error.message}`);
+    if (!data || data.length === 0) break;
     for (const f of data) {
       statesWithData.add(f.state);
       citiesWithData.add(`${f.state}|${f.city}`);
@@ -149,7 +152,8 @@ async function buildFacilitySitemap(supabase: ReturnType<typeof createServerClie
       .select('slug, last_updated, facility_status, total_violations, ai_summary')
       .order('id')
       .range(offset + from, offset + from + batchSize - 1);
-    if (error || !data || data.length === 0) break;
+    if (error) throw new Error(`sitemap query failed: ${error.message}`);
+    if (!data || data.length === 0) break;
     for (const f of data) {
       // Skip facilities with bad slug patterns (HTML entity artifacts)
       if (/39/.test(f.slug) || /-amp-/.test(f.slug)) continue;
